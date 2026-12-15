@@ -1373,7 +1373,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('hashchange',route);
 const em=()=>$('#lEmail').value.trim(),pw=()=>$('#lPass').value;
 $('#gBtn').onclick=async()=>{if(!FB)return;const {A,auth}=FB;const pv=new A.GoogleAuthProvider();const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-  try{if(sa)await A.signInWithRedirect(auth,pv);else await A.signInWithPopup(auth,pv)}catch(e){if(e.code==='auth/popup-blocked'){A.signInWithRedirect(auth,pv).catch(loginErr)}else loginErr(e)}};
+  try{await A.signInWithPopup(auth,pv)}catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'){$('#lErr').textContent='เบราว์เซอร์นี้บล็อกหน้าต่างเข้าสู่ระบบ ลองอนุญาตป๊อปอัป หรือใช้อีเมลแทน'}else loginErr(e)}};
 $('#lIn').onclick=()=>{if(FB)FB.A.signInWithEmailAndPassword(FB.auth,em(),pw()).catch(loginErr)};
 $('#lUp').onclick=()=>{if(FB)FB.A.createUserWithEmailAndPassword(FB.auth,em(),pw()).catch(loginErr)};
 $('#lReset').onclick=()=>{if(!FB)return;if(!em()){$('#lErr').textContent='ใส่อีเมลก่อน แล้วกดลืมรหัสผ่าน';return}FB.A.sendPasswordResetEmail(FB.auth,em()).then(()=>{$('#lErr').textContent='ส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่อีเมลแล้ว'}).catch(loginErr)};
