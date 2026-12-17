@@ -1039,9 +1039,10 @@ function dedupe(){
 function toggleDone(t){
   const prev=clone(t);
   if(open(t)){
-    const nt={...t,st:'done',doneAt:Date.now()};const c=spawnNext(nt);put(nt);
-    toast(c?`เสร็จแล้ว · งานนี้ทำซ้ำ${repName(t.rep)} รอบถัดไป ${dayWord(c.due)}`:'ทำเสร็จแล้ว',()=>{put(prev);if(c)del(c.id)},
-      c?{label:'หยุดทำซ้ำ',fn:()=>{del(c.id);put({...nt,rep:'none',nxt:''});toast('หยุดทำซ้ำแล้ว งานนี้จะไม่ขึ้นในวันถัดไปอีก')}}:null);
+    // done means done: no automatic next round. For a repeating task, the next round is created only if asked.
+    const nt={...t,st:'done',doneAt:Date.now()};put(nt);
+    toast('ทำเสร็จแล้ว',()=>put(prev),
+      t.rep!=='none'?{label:'สร้างรอบถัดไป',fn:()=>{const c=spawnNext(nt);if(c){put(nt);toast(`สร้างรอบถัดไป${dayWord(c.due)}แล้ว`,()=>{del(c.id);put({...nt,nxt:''})})}else toast('มีรอบถัดไปอยู่แล้ว')}}:null);
   }else{
     const nx=t.nxt&&S.tasks.get(t.nxt);const back=nx?clone(nx):null;
     // un-completing: remove the next round this one created, if it hasn't been touched
@@ -1172,10 +1173,10 @@ $('#edf').addEventListener('submit',e=>{
   if(old){
     const prev=clone(old);
     if(old.due!==d.due||old.time!==d.time||old.rem!==d.rem){d.ack=0;d.snooze=0}
-    if(d.st==='done'&&old.st!=='done'){d.doneAt=Date.now();c=spawnNext(d)}else if(d.st!=='done')d.doneAt=0;
+    if(d.st==='done'&&old.st!=='done'){d.doneAt=Date.now()}else if(d.st!=='done')d.doneAt=0;
     put(d);toast(c?'บันทึกแล้ว · สร้างรอบถัดไปให้แล้ว':'บันทึกแล้ว',()=>{put(prev);if(c)del(c.id)});
   }else{
-    if(d.st==='done'){d.doneAt=Date.now();c=spawnNext(d)}
+    if(d.st==='done'){d.doneAt=Date.now()}
     d.cr=Date.now();put(d);toast('เพิ่มงานแล้ว',()=>{del(d.id);if(c)del(c.id)});
   }
   $('#ed').close();render();
